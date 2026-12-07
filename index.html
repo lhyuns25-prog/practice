@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 아이 키우기</title>
+<meta name="claude:search" content="아기부터 열아홉 살까지 아이를 키우는 육아 시뮬레이션 게임입니다. 계절마다 밥 먹이기, 놀아주기, 공부, 운동 같은 돌봄을 하나 고르고, 중간중간 생기는 일에 선택을 하며 아이의 기분과 능력을 키웁니다. 햇살 드는 방 안에서 자라는 아이 그림과 육아 일기가 있고, 마지막에 아이의 진로와 부모와의 관계가 결말로 나옵니다. 프린세스 메이커 같은 키우기 게임 장르입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 장난스러운, 그림책 같은 육아 놀이
+   IDEA: 햇살 드는 아이 방 — 창밖 계절이 바뀌고 가구가 아이와 함께 자람
+   PICTURE: 방 안에 서 있는 아이, 나이에 따라 커지고 기분에 따라 표정이 바뀜
+   COLOUR and TYPE: 해바라기 노랑 바탕, 코랄 포인트, 청록 보조 / Jua 제목 + Gowun Dodum 본문
+   LAYOUT: 위에 상태줄, 큰 방 그림과 수치 패널, 그 아래 돌봄 버튼과 육아 일기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffd45c,#1e1b3a);--card:light-dark(#fffdf6,#2c2852);--ink:light-dark(#2b2140,#fbf3e4);--soft:light-dark(#6b5d4f,#c9bfe0);--line:light-dark(#2b214022,#ffffff22);--coral:#ff5a5f;--teal:light-dark(#178a8a,#4fd1c5);--wall:light-dark(#ffe9b0,#3b3570);--floor:light-dark(#d9965a,#6a4a3a);--rug:light-dark(#ff9aa2,#b04a68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;max-width:1240px;margin:0 auto}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--card);border-radius:999px;padding:6px 14px;font-family:Jua;font-size:18px;white-space:nowrap;box-shadow:0 2px 0 var(--line)}
+.pill b{color:var(--coral);font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding:0 max(4vw,14px) 40px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 4px 0 var(--line)}
+.scene{position:relative;padding:0;overflow:hidden;aspect-ratio:4/3}
+.scene svg{display:block;width:100%;height:100%}
+.bubbles{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:60%}
+.bubble{background:#fff;color:#2b2140;border-radius:14px;padding:4px 10px;font-size:14px;font-family:Jua;box-shadow:0 2px 0 #0002}
+.bubble.w{background:var(--coral);color:#fff}
+.side{display:grid;gap:18px;align-content:start}
+h2{font-size:22px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) 2.4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bar{height:14px;border-radius:9px;background:light-dark(#2b214014,#ffffff1a);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--teal);transition:width .4s}
+.bar i.low{background:var(--coral)}
+.bar i.ab{background:light-dark(#f0a800,#ffd45c)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.acts{grid-column:1/-1}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.act{min-height:64px;text-align:left;border:2px solid var(--line);background:light-dark(#fff8e6,#36316a);border-radius:16px;padding:9px 12px;display:grid;gap:2px;transition:transform .12s,border-color .12s}
+.act:hover:not(:disabled){transform:translateY(-2px);border-color:var(--coral)}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.act b{font-family:Jua;font-weight:400;font-size:18px}
+.act small{color:var(--soft);font-size:13px;line-height:1.3}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.diary{grid-column:1/-1}
+.diary ol{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;display:grid;gap:6px}
+.diary li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.diary li span{color:var(--soft);white-space:nowrap;font-size:14px}
+.diary li.big{font-weight:700}
+.modal{position:fixed;inset:0;background:#1e1b3acc;display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.modal .card{max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+.modal h3{font-size:28px;margin:0 0 8px;line-height:1.1}
+.modal p{margin:0 0 16px}
+.choices{display:grid;gap:10px}
+.btn{min-height:48px;border:0;border-radius:14px;background:var(--coral);color:#fff;font-family:Jua;font-size:19px;padding:10px 16px}
+.btn.alt{background:light-dark(#2b214012,#ffffff18);color:var(--ink)}
+label{display:block;margin:12px 0 6px;font-family:Jua;font-size:18px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#1e1b3a);color:var(--ink)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:transparent}
+.seg button[aria-pressed=true]{border-color:var(--coral);background:#ff5a5f22}
+.sw{width:44px;height:44px;border-radius:50%!important;padding:0!important}
+.end-list{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 16px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}.act{transition:none}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.diary li{grid-template-columns:minmax(0,1fr);gap:0}.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pill{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>우리 아이 키우기</h1>
+  <div class="status" id="status"></div>
+</header>
+<main class="wrap">
+  <section class="card scene" aria-label="아이 방"><div id="room"></div><div class="bubbles" id="bubbles"></div></section>
+  <div class="side">
+    <section class="card"><h2>오늘의 상태</h2><div id="needs"></div></section>
+    <section class="card"><h2>재능</h2><div id="abs"></div></section>
+  </div>
+  <section class="card acts"><h2 id="actTitle">이번 계절에 무엇을 해줄까요?</h2><div class="agrid" id="acts"></div>
+    <p class="note">계절마다 한 가지를 해줄 수 있어요. 배부름·청결·기운이 너무 낮으면 건강이 나빠져요. 돈이 모자라면 일하러 가세요.</p></section>
+  <section class="card diary"><h2>육아 일기</h2><ol id="log"></ol></section>
+</main>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" id="mbox"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const NEEDS=[['full','배부름'],['happy','기분'],['health','건강'],['clean','청결'],['energy','기운']];
+const ABS=[['int','지능'],['spo','운동'],['art','예술'],['soc','사교']];
+const SEASONS=['봄','여름','가을','겨울'];
+const STAGES=['아기','유아','어린이','청소년'];
+const END_AGE=19, KEY='kid-game-v1';
+const HAIRS=['#3b2a20','#8a5a2b','#e0a93a'];
+let S=null;
+const stageOf=a=>a<3?0:a<7?1:a<13?2:3;
+const age=()=>Math.floor(S.turn/4);
+const st=()=>stageOf(age());
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0};
+const N=t=>t.replaceAll('{n}가',S.name+(jong(S.name)?'이가':'가')).replaceAll('{n}',S.name);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const when=()=>`${age()}살 ${SEASONS[S.turn%4]}`;
+function log(t,big){S.log.unshift({w:when(),t,big:!!big});if(S.log.length>120)S.log.pop()}
+function apply(fx){for(const k in fx){const v=fx[k];
+  if(k==='money')S.money+=v;else if(k==='bond')S.bond=clamp(S.bond+v);
+  else if(k in S.need)S.need[k]=clamp(S.need[k]+v);
+  else if(k in S.ab){let m=1;if(v>0){if(S.need.happy>=60)m+=.25;if(S.need.energy<25)m-=.5}S.ab[k]=clamp(S.ab[k]+Math.round(v*m))}}}
+const fxText=fx=>Object.entries(fx).map(([k,v])=>{const nm=k==='money'?'돈':k==='bond'?'유대':(NEEDS.concat(ABS).find(x=>x[0]===k)||[,k])[1];return `${nm}${v>0?'+':''}${v}${k==='money'?'만':''}`}).join(' · ');
+
+const ACTS=[
+ {id:'feed',l:'밥 먹이기',min:0,fx:{full:38,happy:4,money:-5},t:['맘마를 배부르게 먹였어요.','좋아하는 반찬으로 밥상을 차렸어요.','든든한 집밥을 차려줬어요.','야식 대신 따뜻한 저녁을 먹였어요.']},
+ {id:'play',l:'놀아주기',min:0,max:2,fx:{happy:26,energy:-12,bond:4,soc:2},t:['까꿍 놀이에 꺄르르 웃었어요.','블록으로 성을 쌓았어요.','놀이터에서 신나게 뛰어놀았어요.']},
+ {id:'talk',l:'같이 수다 떨기',min:3,fx:{happy:20,bond:6,soc:3,energy:-5},t:[,,,'밤늦게까지 학교 이야기를 들어줬어요.']},
+ {id:'sleep',l:'푹 재우기',min:0,fx:{energy:45,health:5,happy:2},t:['자장가를 불러 재웠어요.','동화책 한 권 읽고 잠들었어요.','일찍 불 끄고 푹 잤어요.','주말 내내 늦잠을 자게 뒀어요.']},
+ {id:'bath',l:'씻기기',min:0,fx:{clean:45,happy:4},t:['보글보글 목욕을 시켰어요.','오리 장난감과 목욕했어요.','깨끗이 씻고 새 옷을 입혔어요.','"씻어!" 한마디에 샤워하러 갔어요.']},
+ {id:'read',l:'책 읽어주기',min:0,max:1,fx:{int:5,happy:6,bond:3,energy:-4},t:['그림책을 함께 넘겨봤어요.','동화책을 목소리 연기로 읽어줬어요.']},
+ {id:'study',l:'공부 시키기',min:2,fx:{int:8,happy:-10,energy:-15},t:[,,'받아쓰기와 수학 숙제를 했어요.','시험 공부를 열심히 했어요.']},
+ {id:'acad',l:'학원 보내기',min:2,fx:{int:12,happy:-6,energy:-18,money:-30},t:[,,'학원에서 새로운 걸 배워왔어요.','학원에서 늦게까지 공부했어요.']},
+ {id:'sport',l:'운동 시키기',min:1,fx:{spo:7,health:8,energy:-20,full:-10,clean:-10},t:[,'공원에서 공을 찼어요.','태권도장에 다녀왔어요.','농구를 하고 땀범벅이 됐어요.']},
+ {id:'art',l:'그림·악기',min:1,fx:{art:7,happy:8,energy:-10},t:[,'크레파스로 가족 그림을 그렸어요.','피아노를 한 곡 쳐줬어요.','작곡에 빠져 밤을 샜대요.']},
+ {id:'friend',l:'친구랑 놀게 하기',min:1,fx:{soc:7,happy:16,energy:-15,clean:-12},t:[,'친구를 집에 초대했어요.','친구들과 생일파티에 갔어요.','친구들과 노래방에 갔어요.']},
+ {id:'doctor',l:'병원 가기',min:0,fx:{health:40,happy:-6,money:-20},t:['예방접종을 맞고 씩씩하게 울었어요.','진찰받고 사탕을 받았어요.','건강검진을 받았어요.','병원에 다녀왔어요.']},
+ {id:'work',l:'일하러 가기',min:0,fx:{money:60,happy:-8,bond:-3},t:['일하러 간 사이 할머니가 봐주셨어요.','야근하고 늦게 들어왔어요.','주말 근무를 다녀왔어요.','출장을 다녀왔어요.']}
+];
+const visible=a=>st()>=a.min&&st()<=(a.max??3);
+const canAfford=a=>!(a.fx.money<0&&S.money+a.fx.money<0);
+
+const EV={
+ step:{t:'첫 걸음마!',x:'{n}가 소파를 잡고 일어나더니… 한 발, 두 발! 처음으로 걸었어요.',c:[
+  ['박수 치며 영상을 찍는다',()=>{apply({happy:12,bond:4});return '몇 번이고 돌려 보며 웃었어요.'}],
+  ['손잡고 같이 걸어본다',()=>{apply({spo:5,health:5,bond:3});return '아장아장 거실 한 바퀴를 돌았어요.'}]]},
+ word:{t:'첫 말을 했어요',x:'옹알이만 하던 {n}가 또렷하게 한 단어를 말했어요. 뭐라고 했을까요?',c:[
+  ['"엄마!"',()=>{apply({bond:6,soc:2});S.word='엄마';return '"엄마"라고 불렀어요. 가슴이 뭉클해요.'}],
+  ['"아빠!"',()=>{apply({bond:6,soc:2});S.word='아빠';return '"아빠"라고 불렀어요. 하루 종일 자랑했어요.'}],
+  ['"맘마!"',()=>{apply({full:10,happy:8});S.word='맘마';return '역시 먹는 게 최고인가 봐요.'}]]},
+ daycare:{t:'어린이집 첫날',x:'{n}가 처음으로 어린이집에 가요. 문 앞에서 다리를 꼭 붙잡고 있어요.',c:[
+  ['꼭 안아주고 웃으며 보낸다',()=>{apply({soc:6,bond:4});return '울다가도 금세 친구 손을 잡고 들어갔어요.'}],
+  ['오늘은 같이 들어가 있어준다',()=>{apply({happy:10,bond:5,soc:-2,money:-5});return '하루 휴가를 냈어요. 내일은 혼자 가보기로 했어요.'}]]},
+ school:{t:'초등학교 입학',x:'커다란 책가방을 멘 {n}. 오늘 초등학생이 됐어요!',c:[
+  ['새 학용품을 사준다',()=>{apply({int:5,happy:8,money:-15});return '새 필통을 자랑하느라 바빴대요.'}],
+  ['교문 앞에서 사진을 찍는다',()=>{apply({bond:6,happy:6});return '사진 속 {n}가 이가 하나 빠진 채로 웃고 있어요.'}]]},
+ middle:{t:'중학생이 됐어요',x:'교복을 입은 {n}가 거울 앞에서 한참을 서 있어요. 왠지 어색해 보여요.',c:[
+  ['"멋지다!" 하고 칭찬한다',()=>{apply({happy:10,bond:4});return '쑥스러워하면서도 입꼬리가 올라갔어요.'}],
+  ['교복을 한 치수 크게 바꿔준다',()=>{apply({money:-15,health:3});return '"금방 크니까"라는 말에 투덜거렸어요.'}]]},
+ high:{t:'고등학교 입학',x:'{n}가 고등학생이 됐어요. 앞으로의 3년이 중요하대요.',c:[
+  ['"하고 싶은 걸 찾아봐"',()=>{apply({happy:8,bond:5,art:3,soc:3});return '{n}가 진지하게 고개를 끄덕였어요.'}],
+  ['"공부가 제일 중요해"',()=>{apply({int:8,happy:-8});return '책상 앞 계획표가 빼곡해졌어요.'}]]},
+ cry:{st:[0],t:'밤새 울어요',x:'새벽 3시, {n}가 그치지 않고 울어요. 너무 졸려요…',c:[
+  ['안아서 토닥토닥 달랜다',()=>{apply({happy:10,bond:5});return '품에서 새근새근 잠들었어요.'}],
+  ['조금 기다려본다',()=>{apply({happy:-8,energy:10});return '울다 지쳐 잠들었어요. 조금 미안해요.'}]]},
+ fever:{st:[0,1],t:'열이 나요',x:'{n}의 이마가 뜨끈해요. 38도가 넘어요.',c:[
+  ['바로 병원에 간다',()=>{apply({health:20,money:-20});return '약을 먹고 열이 내렸어요.'}],
+  ['집에서 밤새 간호한다',()=>{if(Math.random()<.6){apply({health:10,bond:5});return '물수건을 갈아주며 밤을 샜어요. 아침엔 열이 내렸어요.'}apply({health:-18,happy:-6});return '열이 더 올라 결국 응급실에 다녀왔어요.'}]]},
+ picky:{st:[1,2],t:'편식 대작전',x:'{n}가 시금치를 접시 끝으로 밀어내고 있어요.',c:[
+  ['한 입만 먹자고 설득한다',()=>{apply({health:8,happy:-6});return '얼굴을 찌푸리며 한 입 먹었어요.'}],
+  ['오늘은 좋아하는 것만',()=>{apply({happy:8,health:-5});return '돈가스를 두 그릇이나 먹었어요.'}]]},
+ fight:{st:[1,2],t:'친구랑 싸웠어요',x:'{n}가 친구랑 장난감 때문에 싸우고 울면서 왔어요.',c:[
+  ['먼저 사과해보라고 한다',()=>{apply({soc:7,happy:-4});return '다음 날 화해하고 더 친해졌대요.'}],
+  ['무조건 {n} 편을 든다',()=>{apply({happy:6,bond:4,soc:-3});return '기분은 풀렸지만 친구와는 서먹해요.'}]]},
+ pet:{st:[2],once:1,t:'강아지 키우고 싶어요',x:'{n}가 길에서 본 강아지 얘기를 일주일째 하고 있어요.',c:[
+  ['가족으로 맞이한다',()=>{apply({happy:20,bond:5,money:-40});S.pet=1;return '"콩이"라는 이름을 지어줬어요. 이제 {n}가 덜 외로워해요.'}],
+  ['아직은 안 돼',()=>{apply({happy:-12});return '방문을 쾅 닫고 들어갔어요.'}]]},
+ allow:{st:[2,3],t:'용돈 협상',x:'{n}가 "친구들은 다 더 받는다"며 용돈을 올려달래요.',c:[
+  ['올려준다',()=>{apply({happy:8,money:-15});return '신나서 저금통에 반을 넣었대요.'}],
+  ['집안일을 하면 올려준다',()=>{apply({soc:4,clean:5,bond:2});return '설거지 담당이 생겼어요.'}]]},
+ contest:{st:[2,3],t:'대회 소식',x:()=>{S.ck=pick(['int','spo','art']);return `{n}에게 ${{int:'수학 경시',spo:'육상',art:'미술'}[S.ck]}대회에 나갈 기회가 생겼어요.`},c:[
+  ['도전해보자!',()=>{const k=S.ck,nm={int:'수학 경시',spo:'육상',art:'미술'}[k];if(Math.random()<S.ab[k]/110+.12){apply({[k]:8,happy:15,bond:4});S.trophy.push(`${nm}대회 수상 (${when()})`);return `${nm}대회에서 상을 받았어요! 상장을 거실에 걸었어요.`}apply({happy:-6,soc:3});return '아쉽게 떨어졌지만 다음엔 꼭 받겠대요.'}],
+  ['다음 기회에',()=>{apply({energy:5});return '이번엔 쉬어가기로 했어요.'}]]},
+ game:{st:[3],t:'게임에 빠졌어요',x:'새벽 2시인데 {n} 방에서 키보드 소리가 들려요.',c:[
+  ['하루 한 시간으로 정한다',()=>{apply({int:3,energy:8,happy:-6});return '투덜대도 약속은 지키는 중이에요.'}],
+  ['같이 한 판 해본다',()=>{apply({happy:12,bond:7,energy:-6});return '생각보다 너무 못해서 {n}가 배꼽을 잡았어요.'}]]},
+ crush:{st:[3],once:1,t:'좋아하는 사람이 생겼대요',x:'{n}가 거울을 자꾸 보고, 휴대폰을 보며 혼자 웃어요.',c:[
+  ['슬쩍 응원해준다',()=>{apply({happy:12,bond:5,soc:5});return '"비밀이야"라며 이야기를 털어놨어요.'}],
+  ['지금은 공부할 때야',()=>{apply({happy:-10,int:3,bond:-3});return '한동안 말수가 줄었어요.'}]]},
+ dream:{st:[3],once:1,t:'진로 고민',x:'{n}가 "나는 뭘 잘하는지 모르겠어"라며 한숨을 쉬어요.',c:[
+  ['잘하는 걸 짚어준다',()=>{const k=ABS.slice().sort((a,b)=>S.ab[b[0]]-S.ab[a[0]])[0];apply({[k[0]]:6,happy:5});return `"넌 ${k[1]}에 재능이 있어"라는 말에 눈이 반짝였어요.`}],
+  ['천천히 찾아도 괜찮아',()=>{apply({happy:10,bond:6});return '어깨가 한결 가벼워 보였어요.'}]]},
+ rain:{st:[1,2,3],t:'갑자기 비가 와요',x:'우산 없이 나간 {n}에게서 "데리러 와줘" 문자가 왔어요.',c:[
+  ['우산 들고 달려간다',()=>{apply({bond:6,happy:6});return '둘이 한 우산을 쓰고 붕어빵을 사 먹었어요.'}],
+  ['"뛰어와!"',()=>{apply({clean:-15,health:-6,spo:2});return '흠뻑 젖어 들어와서 재채기를 했어요.'}]]}
+};
+const MILE={4:'step',6:'word',12:'daycare',28:'school',52:'middle',64:'high'};
+
+function room(){
+  const s=st(),n=S.need,sea=S.turn%4;
+  const sky=['#bfe7ff','#8fd3ff','#ffd7a3','#dfe8f2'][sea],tree=['#ffb3c7','#3fa34d','#f08a24','#ffffff'][sea];
+  let fur='';
+  if(s===0)fur=`<g><rect x="22" y="150" width="120" height="80" rx="8" fill="#fff" stroke="#c98a4b" stroke-width="4"/>${[0,1,2,3,4,5].map(i=>`<line x1="${38+i*18}" y1="154" x2="${38+i*18}" y2="226" stroke="#c98a4b" stroke-width="4"/>`).join('')}<rect x="18" y="226" width="128" height="12" rx="4" fill="#c98a4b"/><circle cx="82" cy="120" r="12" fill="#ff5a5f"/><line x1="82" y1="132" x2="82" y2="150" stroke="#888"/></g>`;
+  else if(s===1)fur=`<rect x="40" y="208" width="30" height="30" rx="4" fill="#ff5a5f"/><rect x="74" y="208" width="30" height="30" rx="4" fill="#2fa3a3"/><rect x="57" y="178" width="30" height="30" rx="4" fill="#ffc83d"/><circle cx="140" cy="232" r="14" fill="#5b5bd6"/><path d="M126 232h28" stroke="#fff" stroke-width="3"/>`;
+  else fur=`<rect x="20" y="150" width="130" height="12" rx="4" fill="#a8683a"/><rect x="28" y="162" width="10" height="76" fill="#a8683a"/><rect x="132" y="162" width="10" height="76" fill="#a8683a"/><path d="M110 150 l10 -38 h20" stroke="#555" stroke-width="4" fill="none"/><path d="M128 104 h26 l-6 16 h-14z" fill="#ffc83d"/><rect x="38" y="126" width="46" height="24" rx="3" fill="${s===3?'#333':'#2fa3a3'}"/>${S.trophy.length?`<path d="M96 132h16l-3 14h-10z" fill="#ffc83d"/><rect x="99" y="145" width="10" height="5" fill="#a8683a"/>`:''}`;
+  const pet=S.pet?`<g transform="translate(330 240)"><ellipse cx="0" cy="0" rx="26" ry="15" fill="#e8c08a"/><circle cx="22" cy="-14" r="13" fill="#e8c08a"/><ellipse cx="30" cy="-20" rx="5" ry="9" fill="#a8683a"/><circle cx="25" cy="-16" r="2" fill="#222"/><path d="M-26 -4 q-10 -8 -6 -16" stroke="#e8c08a" stroke-width="6" fill="none" stroke-linecap="round"/></g>`:'';
+  const snow=sea===3?[0,1,2,3,4,5,6].map(i=>`<circle cx="${262+i*15}" cy="${52+(i*37)%60}" r="2.5" fill="#fff"/>`).join(''):'';
+  return `<svg viewBox="0 0 400 300" role="img" aria-label="${esc(S.name)}의 방">
+  <rect width="400" height="300" style="fill:var(--wall)"/>
+  <path d="M0 40h400" stroke="#0000000d" stroke-width="80"/>
+  <rect x="250" y="34" width="120" height="96" rx="8" fill="${sky}" stroke="#fff" stroke-width="8"/>
+  <rect x="300" y="78" width="8" height="48" fill="#8a6a50"/><circle cx="304" cy="72" r="26" fill="${tree}" ${sea===3?'stroke="#8a6a50" stroke-width="3"':''}/>${snow}
+  <path d="M310 34v96M250 82h120" stroke="#fff" stroke-width="5"/>
+  <rect x="180" y="40" width="44" height="54" rx="4" fill="#fff" stroke="#c98a4b" stroke-width="4"/><circle cx="202" cy="62" r="9" fill="#ff9aa2"/><path d="M188 88q14-18 28 0" fill="#7ac47f"/>
+  <rect y="238" width="400" height="62" style="fill:var(--floor)"/>
+  ${[0,1,2,3].map(i=>`<path d="M${i*110} 238v62" stroke="#0000001a" stroke-width="2"/>`).join('')}
+  <ellipse cx="210" cy="266" rx="110" ry="22" style="fill:var(--rug)" opacity=".8"/>
+  ${fur}${pet}${kid()}
+  </svg>`;
+}
+function kid(){
+  const s=st(),n=S.need,k=[.62,.78,.92,1.05][s],girl=S.sex==='f',hair=S.hair;
+  const shirt=['#ffffff','#ff8a8f','#2fa3a3','#5b5bd6'][s],pants=s===0?shirt:'#34406b';
+  const mouth=n.happy>=60?'M-11 -127 Q0 -114 11 -127':n.happy>=30?'M-9 -124 L9 -124':'M-10 -118 Q0 -129 10 -118';
+  const sleepy=n.energy<20,sick=n.health<30;
+  let h=`<ellipse cx="0" cy="2" rx="40" ry="7" fill="#000" opacity=".15"/>`;
+  h+=`<rect x="-19" y="-54" width="15" height="52" rx="6" fill="${pants}"/><rect x="4" y="-54" width="15" height="52" rx="6" fill="${pants}"/>`;
+  h+=`<ellipse cx="-12" cy="-3" rx="11" ry="6" fill="#ff5a5f"/><ellipse cx="12" cy="-3" rx="11" ry="6" fill="#ff5a5f"/>`;
+  h+=`<rect x="-44" y="-108" width="14" height="48" rx="7" fill="${shirt}" stroke="#0001" transform="rotate(14 -37 -108)"/><rect x="30" y="-108" width="14" height="48" rx="7" fill="${shirt}" stroke="#0001" transform="rotate(-14 37 -108)"/>`;
+  h+=`<circle cx="-47" cy="-60" r="8" fill="#ffd9b8"/><circle cx="47" cy="-60" r="8" fill="#ffd9b8"/>`;
+  h+=`<rect x="-30" y="-114" width="60" height="68" rx="20" fill="${shirt}" stroke="#0001"/>`;
+  if(girl&&s>0)h+=`<path d="M-32 -66 h64 l8 26 h-80z" fill="#ff5a5f"/>`;
+  if(s===0)h+=`<circle cx="0" cy="-86" r="7" fill="#9be1e1"/>`;
+  if(girl&&s>=2)h+=`<path d="M-42 -150 Q-50 -100 -30 -98 L-30 -150Z M42 -150 Q50 -100 30 -98 L30 -150Z" fill="${hair}"/>`;
+  h+=`<circle cy="-150" r="${s===0?44:40}" fill="${sick?'#f0dcc8':'#ffd9b8'}"/>`;
+  if(s===0)h+=`<path d="M-6 -192 q2 -14 12 -6" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else{h+=`<path d="M-41 -150 Q-42 -196 0 -193 Q42 -196 41 -150 Q32 -174 4 -172 Q-12 -160 -41 -150Z" fill="${hair}"/>`;
+    if(girl&&s<2)h+=`<circle cx="-44" cy="-170" r="13" fill="${hair}"/><circle cx="44" cy="-170" r="13" fill="${hair}"/>`}
+  h+=sleepy?`<path d="M-20 -148h11M9 -148h11" stroke="#2b2140" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="-14" cy="-148" r="5" fill="#2b2140"/><circle cx="14" cy="-148" r="5" fill="#2b2140"/><circle cx="-12" cy="-150" r="1.6" fill="#fff"/><circle cx="16" cy="-150" r="1.6" fill="#fff"/>`;
+  h+=`<ellipse cx="-24" cy="-134" rx="7" ry="4" fill="#ff9aa2" opacity=".7"/><ellipse cx="24" cy="-134" rx="7" ry="4" fill="#ff9aa2" opacity=".7"/>`;
+  h+=`<path d="${mouth}" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(sick)h+=`<rect x="-18" y="-196" width="36" height="12" rx="4" fill="#fff" stroke="#9be1e1" stroke-width="2"/>`;
+  if(sleepy)h+=`<text x="38" y="-188" font-family="Jua" font-size="22" fill="#5b5bd6">Zz</text>`;
+  if(n.clean<25)h+=`<path d="M-50 -110 q-6 -10 0 -20 q6 -10 0 -20 M52 -110 q-6 -10 0 -20 q6 -10 0 -20" stroke="#7a8c3a" stroke-width="3" fill="none"/>`;
+  return `<g transform="translate(220 262) scale(${k})"><g class="bob">${h}</g></g>`;
+}
+function bar(v,cls){return `<div class="bar"><i class="${cls}" style="width:${v}%"></i></div>`}
+function render(){
+  if(!S)return;
+  const s=st();
+  $('#status').innerHTML=`<span class="pill">${esc(S.name)} · <b>${age()}살</b> ${STAGES[s]}</span><span class="pill">${SEASONS[S.turn%4]}</span><span class="pill">통장 <b>${S.money}만원</b></span><span class="pill">유대 <b>${S.bond}</b></span>`;
+  $('#room').innerHTML=room();
+  const n=S.need,b=[];
+  if(n.full<25)b.push('배고파요');if(n.energy<25)b.push('졸려요');if(n.clean<25)b.push('씻고 싶어요');if(n.health<30)b.push('아파요');if(n.happy<25)b.push('심심하고 속상해요');
+  $('#bubbles').innerHTML=b.map(t=>`<span class="bubble w">${t}</span>`).join('')||(n.happy>=75?'<span class="bubble">기분 최고!</span>':'');
+  $('#needs').innerHTML=NEEDS.map(([k,l])=>`<div class="row"><span>${l}</span>${bar(n[k],n[k]<25?'low':'')}<span class="num">${n[k]}</span></div>`).join('');
+  $('#abs').innerHTML=ABS.map(([k,l])=>`<div class="row"><span>${l}</span>${bar(S.ab[k],'ab')}<span class="num">${S.ab[k]}</span></div>`).join('');
+  $('#actTitle').textContent=`${age()}살 ${SEASONS[S.turn%4]}, 무엇을 해줄까요?`;
+  $('#acts').innerHTML=ACTS.filter(visible).map(a=>`<button class="act" data-a="${a.id}" ${canAfford(a)?'':'disabled'}><b>${a.l}</b><small>${fxText(a.fx)}</small></button>`).join('');
+  $('#log').innerHTML=S.log.map(e=>`<li class="${e.big?'big':''}"><span>${e.w}</span><div>${esc(e.t)}</div></li>`).join('')||'<li><span></span><div>아직 일기가 비어 있어요.</div></li>';
+}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const f=$('#mbox button,#mbox input');if(f)f.focus()}
+const close=()=>{$('#modal').hidden=true};
+function showEvent(id){
+  const e=EV[id];S.seen.push(id);const text=typeof e.x==='function'?e.x():e.x;
+  modal(`<h3>${e.t}</h3><p>${esc(N(text))}</p><div class="choices">${e.c.map((c,i)=>`<button class="btn ${i?'alt':''}" data-ch="${i}">${esc(N(c[0]))}</button>`).join('')}</div>`);
+  $('#mbox').onclick=ev=>{const btn=ev.target.closest('[data-ch]');if(!btn)return;
+    const r=N(e.c[+btn.dataset.ch][1]());log(`${e.t} — ${r}`,!!MILE[S.turn]||id==='contest');save();render();
+    modal(`<h3>${e.t}</h3><p>${esc(r)}</p><button class="btn" id="ok">확인</button>`);$('#mbox').onclick=null;$('#ok').onclick=close};
+}
+function doAct(id){
+  const a=ACTS.find(x=>x.id===id);if(!a||!canAfford(a))return;
+  apply(a.fx);log(N(a.t[st()]||a.t.find(Boolean)));endTurn();
+}
+function endTurn(){
+  const n=S.need,s=st();
+  apply({full:-14,clean:s===0?-14:-9,energy:-8,happy:S.pet?-3:-6});
+  let hd=0;if(n.full<20)hd-=10;if(n.clean<20)hd-=6;if(n.energy<15)hd-=6;if(hd===0&&n.full>=50&&n.clean>=50&&n.energy>=40)hd=3;apply({health:hd});
+  apply({bond:n.happy>=70?2:n.happy<30?-2:0});
+  const prevAge=age();S.turn++;
+  if(age()>=END_AGE){save();render();return ending()}
+  if(age()!==prevAge){apply({happy:10});log(`${S.name}의 ${age()}번째 생일! 케이크에 초를 ${age()}개 꽂았어요.`,true)}
+  if(age()===3&&prevAge===2)log(N('{n}가 아기 티를 벗고 유아가 됐어요.'),true);
+  save();render();
+  if(n.health<=0){apply({money:-40,happy:-15,bond:-3});n.health=55;log(`너무 아파서 며칠 입원했어요. 병원비 40만원이 들었어요.`,true);save();render();
+    return modal(`<h3>입원했어요</h3><p>${esc(N('{n}가 많이 아파서 며칠 입원했어요. 밥, 잠, 목욕을 잘 챙겨주세요.'))}</p><button class="btn" id="ok">알겠어요</button>`),$('#ok').onclick=close}
+  if(MILE[S.turn])return showEvent(MILE[S.turn]);
+  if(Math.random()<.33){const pool=Object.keys(EV).filter(k=>EV[k].st&&EV[k].st.includes(st())&&!(EV[k].once&&S.seen.includes(k)));if(pool.length)showEvent(pick(pool))}
+}
+function ending(){
+  const top=ABS.slice().sort((a,b)=>S.ab[b[0]]-S.ab[a[0]]),[k,kl]=top[0],v=S.ab[k];
+  const JOBS={int:['과학자','연구원','책방 주인'],spo:['국가대표 선수','체육 선생님','동네 축구 코치'],art:['세계적인 예술가','디자이너','주말 화가 겸 회사원'],soc:['아나운서','선생님','동네 인기 카페 사장님']};
+  const vals=ABS.map(a=>S.ab[a[0]]),avg=vals.reduce((x,y)=>x+y)/4,flat=Math.max(...vals)-Math.min(...vals)<15;
+  const job=flat&&avg>=50?'무엇이든 해내는 창업가':v<25?'아직 꿈을 찾는 자유로운 여행가':JOBS[k][v>=75?0:v>=45?1:2];
+  const bond=S.bond>=75?'"엄마 아빠가 세상에서 제일 좋아." 어른이 된 지금도 매일 전화한대요.':S.bond>=45?'가끔 투닥거려도, 힘든 날엔 제일 먼저 집에 와요.':'조금 서먹하지만 명절엔 꼭 선물을 들고 찾아와요.';
+  log(N(`{n}가 어른이 됐어요. 꿈은 ${job}.`),true);S.over=1;save();render();
+  modal(`<h3>${esc(N('{n}가 어른이 됐어요'))}</h3><p>열아홉 해를 함께 보낸 우리 아이는 <b>${job}</b>의 길을 걷기로 했어요. ${bond}</p>
+  <div class="end-list">${ABS.map(([a,l])=>`<span>${l}</span><b>${S.ab[a]}</b>`).join('')}<span>유대</span><b>${S.bond}</b><span>통장</span><b>${S.money}만원</b>${S.word?`<span>첫 말</span><b>"${S.word}"</b>`:''}</div>
+  ${S.trophy.length?`<p>상장: ${S.trophy.map(esc).join(', ')}</p>`:''}<button class="btn" id="again">새 아이 키우기</button>`);
+  $('#again').onclick=startScreen;
+}
+function startScreen(){
+  const old=load(),cont=old&&!old.over&&old.name;
+  let sex='m',hair=HAIRS[0];
+  modal(`<h3>우리 아이 키우기</h3><p>갓 태어난 아기를 열아홉 살까지 키워봐요. 계절마다 한 가지씩 돌봐주면, 아이의 재능과 성격이 자라요.</p>
+  ${cont?`<button class="btn" id="cont" style="width:100%;margin-bottom:8px">${esc(old.name)} 이어서 키우기 (${Math.floor(old.turn/4)}살)</button>`:''}
+  <form id="f"><label for="nm">아이 이름</label><input type="text" id="nm" maxlength="8" placeholder="예: 하늘" required>
+  <label>성별</label><div class="seg" id="sx"><button type="button" data-v="m" aria-pressed="true">아들</button><button type="button" data-v="f" aria-pressed="false">딸</button></div>
+  <label>머리색</label><div class="seg" id="hr">${HAIRS.map((c,i)=>`<button type="button" class="sw" data-v="${c}" aria-pressed="${!i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:18px">태어났어요!</button></form>`);
+  if(cont)$('#cont').onclick=()=>{S=old;close();render()};
+  const seg=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v)};
+  seg('#sx',v=>sex=v);seg('#hr',v=>hair=v);
+  $('#f').onsubmit=e=>{e.preventDefault();const nm=$('#nm').value.trim()||'하늘';
+    S={name:nm,sex,hair,turn:0,money:100,bond:50,need:{full:70,happy:75,health:90,clean:80,energy:80},ab:{int:0,spo:0,art:0,soc:0},log:[],seen:[],trophy:[],pet:0};
+    log(N('{n}가 태어났어요. 작은 손가락이 내 손을 꼭 쥐었어요.'),true);save();close();render()};
+}
+$('#acts').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&$('#modal').hidden)doAct(b.dataset.a)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&!S.over&&!$('#mbox [data-ch]')&&!$('#f'))close()});
+S={name:'하늘',sex:'m',hair:HAIRS[0],turn:0,money:100,bond:50,need:{full:70,happy:75,health:90,clean:80,energy:80},ab:{int:0,spo:0,art:0,soc:0},log:[],seen:[],trophy:[],pet:0};
+render();startScreen();
+}
+</script>
+</body>
+</html>
